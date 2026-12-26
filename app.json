@@ -1,0 +1,52 @@
+{
+  "expo": {
+    "name": "Vilakku",
+    "slug": "vilakku",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "scheme": "vilakku",
+    "platforms": [
+      "ios",
+      "web"
+    ],
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "ca.afflu.vilakku",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "web": {
+      "favicon": "./assets/icon.png"
+    },
+    "plugins": [
+      "expo-font",
+      "expo-notifications",
+      "@react-native-community/datetimepicker",
+      [
+        "expo-widgets",
+        {
+          "bundleIdentifier": "ca.afflu.vilakku.widgets",
+          "groupIdentifier": "group.ca.afflu.vilakku",
+          "widgets": [
+            {
+              "name": "NextDay",
+              "displayName": "Next day",
+              "description": "The next festival and how soon it is.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "accessoryRectangular",
+                  "accessoryInline"
+                ],
+                "initialLayout": "./widgets/NextDay.js"
+              }
+            }
+          ]
+        }
+      ]
+    ]
+  }
+}
