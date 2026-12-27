@@ -17,14 +17,14 @@ export function FestivalSheet({ m, id, state, save, onClose, open }) {
   if (f.base === 'siva') { const a = Sky.sunTimes(f.k, m.c).set, b = Sky.sunTimes(Sky.add(f.k, 1), m.c).rise; watches = ['First', 'Second', 'Third', 'Fourth'].map((n, i) => `${n} watch: ${time(a + ((b - a) / 4) * i, m.c)}`); }
   return (
     <Sheet title={f.n} tamil={f.t} onClose={close} facts={[['Date', f.k], ['Day', weekday(f.k)], ['Countdown', f.e < m.today ? 'Past' : countdown(m.today, f.k)]]}>
-      <T size={19}>{f.f}</T>
+      <T>{f.f}</T>
       {f.kin ? <T>{f.twin ? `It falls twice this time, also on ${f.twin}. Ask a priest which to keep.` : f.unsure ? 'The moon day skips this month, so this is the closest one. Ask a priest.' : 'Priests can count this differently, so confirm the day once.'}</T>
         : <View><T w={600} color={g ? c.amber : c.leaf}>{g ? `A day ${g < 0 ? 'earlier' : 'later'} than Jaffna` : 'Same day as Jaffna'}</T>{g ? <T>{`In Jaffna it is ${f.j}. Some temples abroad keep that date, so check with yours.`}</T> : null}</View>}
       {f.e !== f.k ? <T>{`Runs until ${f.e}.`}</T> : null}
       <Card><H>Get ready</H>{steps(f).map(s => <Check key={s.key} on={state.done.includes(s.key)} onPress={() => toggle(s.key)} label={s.text} note={(s.before === 0 ? 'On the day' : s.before < 0 ? 'The next day' : s.d) + (s.when ? `, ${s.when === 'rise' ? 'sunrise' : 'sunset'} ${time(Sky.sunTimes(s.d, m.c)[s.when], m.c)}` : '')} />)}</Card>
       {watches ? <Card style={{ gap: 4 }}><H>The night</H>{watches.map(w => <T key={w}>{w}</T>)}</Card> : null}
       {f.kin ? <Button quiet title={`See all dates for ${f.kin.name}`} onPress={() => open({ type: 'person', id: f.kin.id })} />
-        : <Card style={{ gap: 10 }}><H>Our family's way</H><TextInput multiline maxLength={2000} value={way} onChangeText={setWay} placeholder="What we cook, where we go, who does what" placeholderTextColor={c.soft} accessibilityLabel="Our family's way" style={{ minHeight: 90, borderWidth: 1, borderColor: c.soft, borderRadius: 12, padding: 12, fontSize: 17, color: c.ink, backgroundColor: c.bg, textAlignVertical: 'top' }} /><T size={15} color={c.soft}>Saved when you close this.</T></Card>}
+        : <Card style={{ gap: 12 }}><H>Our family's way</H><TextInput multiline maxLength={2000} value={way} onChangeText={setWay} placeholder="What we cook, where we go, who does what" placeholderTextColor={c.soft} accessibilityLabel="Our family's way" style={{ minHeight: 96, borderWidth: 1, borderColor: c.soft, borderRadius: 12, padding: 12, fontSize: 17, color: c.ink, backgroundColor: c.bg, textAlignVertical: 'top' }} /><T size={15} color={c.soft}>Saved when you close this.</T></Card>}
       {f.cook ? <Card style={{ gap: 4 }}><H>On the table</H><T>{f.cook}.</T></Card> : null}
       {f.fast ? <T size={15} color={c.soft}>Ask a doctor before fasting if you are pregnant, diabetic, unwell or on medication.</T> : null}
       <Button title="Share with the family" onPress={() => Share.share({ message: `${f.n}${f.t ? ` (${f.t})` : ''} is on ${weekday(f.k)}, ${f.k} in ${m.c.n}.\n${f.f}\n\n${steps(f).filter(s => s.before >= 0).map(s => `• ${s.before ? s.d + ': ' : ''}${s.text}`).join('\n')}` }).catch(() => {})} />
@@ -42,7 +42,7 @@ export function PersonSheet({ m, id, state, save, onClose }) {
     <Sheet title={p.name} onClose={onClose} facts={star ? [['Born', p.date], ['Birth star', STARS[f.star]], ['Month', TMONTH[f.month]]] : [['Passed away', p.date], ['Moon day', Model.tlong(f.tithi)], ['Month', TMONTH[f.month]]]}>
       {star ? <T>{`The star birthday comes when ${STARS[f.star]} returns in ${TMONTH[f.month]}. Next: ${Model.yearly(p, place, m.c, m.today).day}.`}</T> : <>
         <T>{`These dates are worked out for ${m.c.n}. The day they passed counts as day 1. Confirm the main ones with your priest.`}</T>
-        <Card style={{ gap: 18 }}>{main.map(d => <View key={d.id} style={{ borderLeftWidth: 3, borderLeftColor: c.red, paddingLeft: 14, gap: 2 }}><T size={15} w={600} color={c.link}>{`${line(d)}, ${weekday(d.k)}`}</T><T w={600}>{d.title}</T><T size={16}>{d.text}{d.twin ? ` It falls twice, also on ${d.twin}. Ask a priest which to keep.` : d.unsure ? ' The moon day skips this month, so this is the closest one. Ask a priest.' : ''}</T></View>)}</Card>
+        <Card style={{ gap: 16 }}>{main.map(d => <View key={d.id} style={{ borderLeftWidth: 3, borderLeftColor: c.red, paddingLeft: 16, gap: 4 }}><T size={15} w={600} color={c.link}>{`${line(d)}, ${weekday(d.k)}`}</T><T w={600}>{d.title}</T><T size={17}>{d.text}{d.twin ? ` It falls twice, also on ${d.twin}. Ask a priest which to keep.` : d.unsure ? ' The moon day skips this month, so this is the closest one. Ask a priest.' : ''}</T></View>)}</Card>
         {monthly.length ? <Card style={{ gap: 8 }}><H>Monthly remembrance</H><T size={15} color={c.soft}>The same moon day each month in the first year (maasikam). Some families keep only a few.</T>{more ? monthly.map(d => <T key={d.id}>{`${d.k}, ${weekday(d.k)}`}</T>) : <Button quiet title={`Show ${monthly.length} dates`} onPress={() => setMore(true)} />}</Card> : null}
         {r.firstYear ? <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><T style={{ flex: 1 }}>Keep the first year quiet. Hide festival checklists and alerts.</T><Switch value={!!p.quiet} trackColor={{ true: c.red }} onValueChange={v => save(s => ({ kin: s.kin.map(x => (x.id === id ? { ...x, quiet: v } : x)) }))} /></Card> : null}
         <Button title="Share these dates" onPress={() => Share.share({ message: `Dates to keep for ${p.name}, for ${m.c.n}\nMoon day: ${Model.tlong(f.tithi)}, month of ${TMONTH[f.month]}\n\n${main.map(d => `${line(d)}: ${d.title}`).join('\n')}\n\nPlease confirm the main dates with the priest.` }).catch(() => {})} />
@@ -67,7 +67,7 @@ export function AddSheet({ m, save, onClose, open }) {
   return (
     <Sheet title="Add a person" onClose={onClose}>
       <Choice value={p.kind} onChange={kind => up({ kind, date: kind === 'tithi' && p.date === '1960-01-01' ? m.today : p.date })} options={[['star', 'Family member'], ['tithi', 'Someone who has passed away']]} />
-      <View style={{ gap: 6 }}><T w={600}>Name, as your family says it</T><TextInput accessibilityLabel="Name" value={p.name} onChangeText={name => up({ name })} maxLength={60} placeholder="Ammamma" placeholderTextColor={c.soft} style={{ minHeight: 48, borderWidth: 1, borderColor: c.soft, borderRadius: 12, paddingHorizontal: 12, fontSize: 17, color: c.ink }} /></View>
+      <View style={{ gap: 8 }}><T w={600}>Name, as your family says it</T><TextInput accessibilityLabel="Name" value={p.name} onChangeText={name => up({ name })} maxLength={60} placeholder="Ammamma" placeholderTextColor={c.soft} style={{ minHeight: 48, borderWidth: 1, borderColor: c.soft, borderRadius: 12, paddingHorizontal: 12, fontSize: 17, color: c.ink }} /></View>
       {gone ? <View style={{ gap: 8 }}><T w={600}>Who are they to the person keeping the day?</T><Choice value={p.rel} onChange={rel => up({ rel })} options={[['father', 'Father'], ['mother', 'Mother'], ['other', 'Another relative']]} /></View> : null}
       <DateField label={gone ? 'Date they passed away' : 'Date of birth'} value={p.date} onChange={date => up({ date })} max={new Date()} />
       <Check on={!!p.time} onPress={() => up({ time: p.time ? '' : '12:00' })} label="I know the time" note="The moon day can change partway through a day" />
@@ -104,9 +104,9 @@ export function LifeSheet({ onClose }) {
   return (
     <Sheet title="Life's big moments" onClose={onClose}>
       <Choice value={k} onChange={setK} options={Object.keys(LIFE).map(x => [x, LIFE[x][0]])} />
-      <T size={19}>{intro}</T>
-      {warn ? <View style={{ borderWidth: 2, borderColor: c.link, borderRadius: 16, padding: 14 }}><T>{warn}</T></View> : null}
-      <Card style={{ gap: 18 }}>{list.map(x => <View key={x[1]} style={{ borderLeftWidth: 3, borderLeftColor: c.red, paddingLeft: 14 }}><T size={15} w={600} color={c.link}>{x[0]}</T><T w={600}>{x[1]}</T><T size={16}>{plain(x[2])}</T></View>)}</Card>
+      <T>{intro}</T>
+      {warn ? <View style={{ borderWidth: 2, borderColor: c.link, borderRadius: 16, padding: 16 }}><T>{warn}</T></View> : null}
+      <Card style={{ gap: 16 }}>{list.map(x => <View key={x[1]} style={{ borderLeftWidth: 3, borderLeftColor: c.red, paddingLeft: 16 }}><T size={15} w={600} color={c.link}>{x[0]}</T><T w={600}>{x[1]}</T><T size={17}>{plain(x[2])}</T></View>)}</Card>
       <T size={15} color={c.soft}>First draft, not yet reviewed by Amma. Customs differ by village, temple and family.</T>
     </Sheet>
   );

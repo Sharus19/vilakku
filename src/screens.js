@@ -9,16 +9,17 @@ const short = (today, k) => (k <= today ? 'now' : countdown(today, k));
 export function Today({ m, state, save, open }) {
   const c = useTheme(), [undo, setUndo] = useState(null), f = next(m), q = quiet(m, state.kin);
   const n = f ? Math.max(0, Sky.gap(m.today, f.k)) : 99, s = f && (f.kin || !q) ? nextStep(f, state.done, m.today) : null;
+  const near = 1 - Math.min(n, 30) / 30; // 0 a month away, close to 1 the day before
   const also = [...on(m, m.today).filter(x => x !== f).map(x => x.n), ...m.monthly(m.today).map(x => [x, monthlyTime(x, m.today, m.c)].filter(Boolean).join('. '))];
   const later = m.days.filter(x => x.k > m.today && x !== f && !x.small).slice(0, 3);
   return (
     <Page>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><T color={c.soft}>{`${weekday(m.today)}, ${m.today}`}</T><Pressable accessibilityRole="button" accessibilityLabel={`City: ${m.c.n}. Change`} hitSlop={12} onPress={() => open({ type: 'city' })} style={{ minHeight: 44, justifyContent: 'center' }}><T w={600} color={c.link}>{m.c.n}</T></Pressable></View>
       <Pressable accessibilityRole="button" disabled={!f} onPress={() => open({ type: 'festival', id: f.id })} style={{ alignItems: 'center', gap: 4 }}>
-        <Lamp flame={n === 0 ? 1 : 0.38 + 0.5 * (1 - Math.min(n, 30) / 30)} />
+        <Lamp flame={n === 0 ? 1 : 0.38 + 0.5 * near} glow={q || !f ? 0 : n === 0 ? 1 : 0.1 + 0.7 * near} />
         <T brand w={700} size={68} center style={{ marginTop: 12, letterSpacing: -1 }}>{f ? countdown(m.today, f.k) : ''}</T>
-        <T brand w={600} size={28} center>{f ? f.n : 'Vilakku'}</T>
-        <T size={18} color={c.soft} center>{!f ? '' : n === 0 && f.e !== f.k ? `Until ${f.e}` : `${weekday(f.k)}, ${f.k}`}</T>
+        <T brand w={600} size={30} center>{f ? f.n : 'Vilakku'}</T>
+        <T size={17} color={c.soft} center>{!f ? '' : n === 0 && f.e !== f.k ? `Until ${f.e}` : `${weekday(f.k)}, ${f.k}`}</T>
       </Pressable>
       {s ? <Card style={{ paddingVertical: 8 }}><Check on={false} label={s.text} note={s.d === m.today ? 'Do today' : `Do by ${s.d}`} onPress={() => { save(x => ({ done: [...x.done, s.key] })); setUndo(s.key); }} /></Card> : null}
       {undo && state.done.includes(undo) ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><T size={15} color={c.soft}>Marked done.</T><Button quiet title="Undo" onPress={() => { save(x => ({ done: x.done.filter(y => y !== undo) })); setUndo(null); }} /></View> : null}
@@ -34,10 +35,10 @@ export function Calendar({ m, open }) {
   const move = d => { let a = y, b = mm + d; if (b < 1) { b = 12; a--; } if (b > 12) { b = 1; a++; } setMo(`${a}-${String(b).padStart(2, '0')}`); };
   const cells = [...Array(Sky.wday(`${mo}-01`)).fill(null), ...Array.from({ length: count }, (_, i) => `${mo}-${String(i + 1).padStart(2, '0')}`)]; while (cells.length % 7) cells.push(null);
   const list = cells.filter(Boolean).flatMap(k => [...on(m, k).filter(f => f.k === k).map(f => ({ k, f })), ...m.monthly(k).map(n => ({ k, n }))]);
-  const arrow = (t, l, d, off) => <Pressable accessibilityRole="button" accessibilityLabel={l} disabled={off} onPress={() => move(d)} style={{ width: 48, height: 48, borderRadius: 12, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center', opacity: off ? 0.4 : 1 }}><T size={20}>{t}</T></Pressable>;
+  const arrow = (t, l, d, off) => <Pressable accessibilityRole="button" accessibilityLabel={l} disabled={off} onPress={() => move(d)} style={{ width: 48, height: 48, borderRadius: 12, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center', opacity: off ? 0.4 : 1 }}><T size={21}>{t}</T></Pressable>;
   return (
     <Page>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>{arrow('←', 'Previous month', -1, mo <= `${m.today.slice(0, 4)}-01`)}<View><H size={26} center>{`${MN[mm - 1]} ${y}`}</H><T size={15} color={c.soft} center>{`${data.TMONTH[Sky.month(`${mo}-01`, m.c)]} to ${data.TMONTH[Sky.month(`${mo}-${count}`, m.c)]}`}</T></View>{arrow('→', 'Next month', 1, mo >= cap)}</View>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>{arrow('←', 'Previous month', -1, mo <= `${m.today.slice(0, 4)}-01`)}<View><H size={30} center>{`${MN[mm - 1]} ${y}`}</H><T size={15} color={c.soft} center>{`${data.TMONTH[Sky.month(`${mo}-01`, m.c)]} to ${data.TMONTH[Sky.month(`${mo}-${count}`, m.c)]}`}</T></View>{arrow('→', 'Next month', 1, mo >= cap)}</View>
       <View style={{ gap: 4 }}>
         <View style={{ flexDirection: 'row' }}>{['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => <T key={d} size={13} color={c.soft} center style={{ flex: 1 }}>{d}</T>)}</View>
         {Array.from({ length: cells.length / 7 }, (_, w) => <View key={w} style={{ flexDirection: 'row', gap: 4 }}>{cells.slice(w * 7, w * 7 + 7).map((k, i) => { if (!k) return <View key={i} style={{ flex: 1 }} />; const f = on(m, k), o = m.monthly(k), big = f.length > 0; return (
@@ -55,7 +56,7 @@ export function Family({ m, state, save, open, canAlert, onAlerts }) {
   const c = useTheme(), kin = state.kin.map(p => [p, m.days.find(f => f.kin && f.kin.id === p.id && f.e >= m.today)]).sort((a, b) => ((a[1]?.k || '9') < (b[1]?.k || '9') ? -1 : 1));
   return (
     <Page>
-      <H size={34}>{state.family ? `${state.family} family` : 'Our family'}</H>
+      <H size={30}>{state.family ? `${state.family} family` : 'Our family'}</H>
       <T>Add each person once. Vilakku works out star birthdays, and every day to keep for those who have passed away.</T>
       {kin.length ? <Card>{kin.map(([p, f], i) => <Row key={p.id} first={!i} title={p.name} note={f ? `${f.title}, ${f.k}` : ''} right={f ? short(m.today, f.k) : ''} onPress={() => open({ type: 'person', id: p.id })} />)}</Card> : null}
       <Button title="Add a person" onPress={() => open({ type: 'add' })} />

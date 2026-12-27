@@ -60,7 +60,7 @@ function Main() {
           {TABS.map(([id, label, d]) => {
             const on = tab === id, col = on ? c.link : c.soft;
             return (
-              <Pressable key={id} accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected: on }} onPress={() => setTab(id)} style={{ flex: 1, alignItems: 'center', paddingVertical: 8, minHeight: 54 }}>
+              <Pressable key={id} accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected: on }} onPress={() => setTab(id)} style={{ flex: 1, alignItems: 'center', paddingVertical: 8, minHeight: 56 }}>
                 <Svg width={26} height={26} viewBox="0 0 24 24"><Path d={d} stroke={col} strokeWidth={2} fill="none" strokeLinecap="round" strokeLinejoin="round" /></Svg>
                 <T size={13} w={600} color={col} maxFontSizeMultiplier={1.2}>{label}</T>
               </Pressable>
